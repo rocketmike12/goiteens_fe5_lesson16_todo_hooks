@@ -4,5 +4,5 @@ import react from "@vitejs/plugin-react";
 // https://vitejs.dev/config/
 export default defineConfig({
 	plugins: [react()],
-	base: "/todo-react-forms/"
+	base: "/goiteens_fe5_lesson16_todo_hooks/"
 });

@@ -1,4 +1,4 @@
-import { Component } from "react";
+import { Component, useState } from "react";
 
 import { nanoid } from "nanoid";
 
@@ -11,62 +11,46 @@ import { TodoList } from "./components/TodoList/TodoList";
 
 import initialTodos from "./data/todo.json";
 
-class App extends Component {
-	constructor() {
-		super();
+function App() {
+	const [todos, setTodos] = useState(initialTodos);
+	const [filter, setFilter] = useState("");
 
-		this.state = {
-			todos: initialTodos,
-			filter: ""
-		};
-	}
-
-	handleAdd = (text) => {
+	const handleAdd = (text) => {
 		if (!text) return;
 
-		this.setState((state) => ({
-			todos: [...state.todos, { id: nanoid(), text: text, completed: false }],
-			filter: state.filter
-		}));
+		setTodos([...todos, { id: nanoid(), text: text, completed: false }]);
 	};
 
-	handleFilter = (e) => {
-		this.setState({ filter: e.currentTarget.value });
+	const handleFilter = (e) => {
+		setFilter(e.currentTarget.value);
 	};
 
-	handleCheck = (id) => {
-		this.setState((state) => ({
-			todos: state.todos.map((el) => {
+	const handleCheck = (id) => {
+		setTodos(
+			todos.map((el) => {
 				if (el.id == id) {
 					return { ...el, completed: !el.completed };
 				}
 
 				return el;
-			}),
-			filter: state.filter
-		}));
-	};
-
-	handleDelete = (id) => {
-		this.setState((state) => ({ todos: state.todos.filter((todo) => todo.id !== id), filter: state.filter }));
-	};
-
-	render() {
-		return (
-			<>
-				<Container>
-					<Info taskQuantity={this.state.todos.length} completedQuantity={this.state.todos.filter((todo) => todo.completed).length} />
-					<Filter filterValue={this.state.filter} handleFilter={this.handleFilter} />
-					<TodoEditor onAdd={this.handleAdd} />
-					<TodoList
-						todos={this.state.todos.filter((todo) => todo.text.toLowerCase().includes(this.state.filter.toLowerCase()))}
-						onCheck={this.handleCheck}
-						handleDelete={this.handleDelete}
-					/>
-				</Container>
-			</>
+			})
 		);
-	}
+	};
+
+	const handleDelete = (id) => {
+		setTodos(todos.filter((todo) => todo.id !== id));
+	};
+
+	return (
+		<>
+			<Container>
+				<Info taskQuantity={todos.length} completedQuantity={todos.filter((todo) => todo.completed).length} />
+				<Filter filterValue={filter} handleFilter={handleFilter} />
+				<TodoEditor onAdd={handleAdd} />
+				<TodoList todos={todos.filter((todo) => todo.text.toLowerCase().includes(filter.toLowerCase()))} onCheck={handleCheck} handleDelete={handleDelete} />
+			</Container>
+		</>
+	);
 }
 
 export default App;
